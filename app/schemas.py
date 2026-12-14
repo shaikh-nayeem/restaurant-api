@@ -1,4 +1,6 @@
+from datetime import datetime
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
@@ -48,3 +50,35 @@ class MenuItemOut(BaseModel):
     price: Decimal
     category: str
     is_available: bool
+
+
+class OrderItemIn(BaseModel):
+    menu_item_id: int
+    quantity: int = Field(ge=1, le=50)
+
+
+class OrderCreate(BaseModel):
+    items: list[OrderItemIn] = Field(min_length=1)
+
+
+class OrderItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    menu_item_id: int
+    quantity: int
+    unit_price: Decimal
+
+
+class OrderOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    user_id: int
+    status: str
+    total: Decimal
+    created_at: datetime
+    items: list[OrderItemOut]
+
+
+class OrderStatusUpdate(BaseModel):
+    status: Literal["pending", "preparing", "delivered", "cancelled"]
