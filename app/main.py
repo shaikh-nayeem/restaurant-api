@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
 from sqlalchemy import text
 
 from app.database import engine
@@ -9,6 +10,11 @@ app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(menu.router)
 app.include_router(orders.router)
+
+
+@app.get("/", include_in_schema=False)
+def root():
+    return RedirectResponse("/docs")
 
 
 @app.get("/health")
