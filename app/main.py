@@ -1,5 +1,7 @@
+from pathlib import Path
+
 from fastapi import FastAPI
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse
 from sqlalchemy import text
 
 from app.database import engine
@@ -13,8 +15,8 @@ app.include_router(orders.router)
 
 
 @app.get("/", include_in_schema=False)
-def root():
-    return RedirectResponse("/docs")
+def home():
+    return FileResponse(Path(__file__).parent / "static" / "index.html")
 
 
 @app.get("/health")

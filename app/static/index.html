@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nayeem's Kitchen</title>
+<style>
+  :root { --brand: #c2410c; --brand-dark: #9a3412; --bg: #faf7f2; --card: #fff; --text: #1f2937; --muted: #6b7280; --line: #e5e7eb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  .bar { max-width: 1100px; margin: auto; padding: 12px 20px; display: flex; align-items: center; gap: 16px; }
+  .logo { font-weight: 700; font-size: 20px; color: var(--brand); margin-right: auto; }
+  nav button, .link { background: none; border: 0; font: inherit; color: var(--text); cursor: pointer; padding: 6px 10px; border-radius: 6px; }
+  nav button.active { background: #fde7d9; color: var(--brand-dark); }
+  .btn { background: var(--brand); color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: var(--brand-dark); }
+  .btn:disabled { background: #d1d5db; cursor: not-allowed; }
+  .btn.small { padding: 5px 10px; font-size: 14px; }
+  .btn.ghost { background: #fff; color: var(--text); border: 1px solid var(--line); }
+  main { max-width: 1100px; margin: auto; padding: 24px 20px; }
+  .layout { display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start; }
+  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+  .hero h1 { margin: 0 0 4px; font-size: 28px; }
+  .hero p { margin: 0 0 20px; color: var(--muted); }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .filters input { flex: 1; min-width: 180px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; cursor: pointer; font: inherit; text-transform: capitalize; }
+  .chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+  .card h3 { margin: 0; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; flex: 1; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .price { font-weight: 700; }
+  .tag { font-size: 12px; color: var(--muted); text-transform: capitalize; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; position: sticky; top: 76px; }
+  .panel h2 { margin: 0 0 12px; font-size: 18px; }
+  .line { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .line span:first-child { flex: 1; }
+  .qty { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .total { display: flex; justify-content: space-between; font-weight: 700; margin: 12px 0; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .order { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  .order ul { margin: 8px 0; padding-left: 18px; font-size: 14px; }
+  .status { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; text-transform: capitalize; }
+  .status.pending { background: #fef3c7; color: #92400e; }
+  .status.preparing { background: #dbeafe; color: #1e40af; }
+  .status.delivered { background: #dcfce7; color: #166534; }
+  .status.cancelled { background: #f3f4f6; color: #4b5563; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  dialog { border: 0; border-radius: 12px; padding: 24px; width: min(380px, 92vw); }
+  dialog::backdrop { background: rgb(0 0 0 / .4); }
+  dialog h2 { margin-top: 0; }
+  dialog label { display: block; font-size: 14px; margin: 10px 0 4px; }
+  dialog input { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  .error { color: #b91c1c; font-size: 14px; min-height: 20px; margin: 8px 0; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 18px; border-radius: 8px; display: none; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
+  td, th { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; }
+  footer a { color: var(--brand); }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo">🍛 Nayeem's Kitchen</div>
+    <nav id="nav"></nav>
+    <div id="account"></div>
+  </div>
+</header>
+<main id="view"></main>
+<footer>Built with FastAPI, PostgreSQL and Docker · <a href="/docs">API docs</a></footer>
+
+<dialog id="authDialog">
+  <h2 id="authTitle">Log in</h2>
+  <form id="authForm">
+    <div id="nameField"><label>Full name</label><input name="full_name" autocomplete="name"></div>
+    <label>Email</label><input name="email" type="email" required autocomplete="email">
+    <label>Password (8+ characters)</label><input name="password" type="password" required minlength="8" autocomplete="current-password">
+    <div class="error" id="authError"></div>
+    <div class="row">
+      <button type="button" class="link" id="authSwitch"></button>
+      <span class="actions"><button type="button" class="btn ghost" id="authCancel">Cancel</button><button class="btn">Continue</button></span>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const NEXT = { pending: ["preparing", "cancelled"], preparing: ["delivered"] };
+const state = { token: localStorage.getItem("token"), user: null, menu: [], cart: new Map(), view: "menu", category: "all", search: "" };
+const $ = (id) => document.getElementById(id);
+const money = (n) => "RM " + Number(n).toFixed(2);
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (value !== undefined && value !== false) node.setAttribute(key, value);
+  }
+  node.append(...children.flat().filter((c) => c !== null && c !== undefined));
+  return node;
+}
+
+async function api(path, { method = "GET", json, form } = {}) {
+  const headers = {};
+  let body;
+  if (json) { headers["Content-Type"] = "application/json"; body = JSON.stringify(json); }
+  if (form) { headers["Content-Type"] = "application/x-www-form-urlencoded"; body = new URLSearchParams(form); }
+  if (state.token) headers.Authorization = "Bearer " + state.token;
+  const res = await fetch(path, { method, headers, body });
+  if (res.status === 401 && state.token) logout();
+  const data = res.status === 204 ? null : await res.json().catch(() => null);
+  if (!res.ok) {
+    const detail = data && data.detail;
+    throw new Error(Array.isArray(detail) ? detail.map((d) => d.msg).join(", ") : detail || "Something went wrong");
+  }
+  return data;
+}
+
+function toast(message) {
+  const t = $("toast");
+  t.textContent = message;
+  t.style.display = "block";
+  clearTimeout(t.timer);
+  t.timer = setTimeout(() => (t.style.display = "none"), 2500);
+}
+
+function go(view) { state.view = view; render(); }
+
+function renderHeader() {
+  const tabs = [["menu", "Menu"]];
+  if (state.user) tabs.push(["orders", "My orders"]);
+  if (state.user && state.user.role === "admin") tabs.push(["admin", "Admin"]);
+  $("nav").replaceChildren(...tabs.map(([key, label]) =>
+    el("button", { class: state.view === key ? "active" : "", onclick: () => go(key) }, label)));
+  $("account").replaceChildren(state.user
+    ? el("span", {}, el("span", { class: "muted" }, "Hi, " + state.user.full_name + " "), el("button", { class: "btn ghost small", onclick: logout }, "Log out"))
+    : el("button", { class: "btn small", onclick: () => openAuth("login") }, "Log in"));
+}
+
+async function render() {
+  renderHeader();
+  const view = $("view");
+  try {
+    if (state.view === "orders") view.replaceChildren(await ordersView());
+    else if (state.view === "admin") view.replaceChildren(await adminView());
+    else view.replaceChildren(menuView());
+  } catch (e) {
+    view.replaceChildren(el("p", { class: "error" }, e.message));
+  }
+}
+
+function menuView() {
+  const categories = ["all", ...new Set(state.menu.map((m) => m.category))];
+  const grid = el("div", { class: "grid" });
+  function refreshGrid() {
+    const shown = state.menu.filter((m) => m.is_available &&
+      (state.category === "all" || m.category === state.category) &&
+      m.name.toLowerCase().includes(state.search.toLowerCase()));
+    grid.replaceChildren(...(shown.length ? shown.map(card) : [el("p", { class: "muted" }, "No dishes found.")]));
+  }
+  const search = el("input", { placeholder: "Search dishes…", value: state.search, oninput: (e) => { state.search = e.target.value; refreshGrid(); } });
+  refreshGrid();
+  return el("div", { class: "layout" },
+    el("section", {},
+      el("div", { class: "hero" }, el("h1", {}, "Malaysian favourites, made fresh"), el("p", {}, "Pick your dishes, place your order, and track it live.")),
+      el("div", { class: "filters" }, search, ...categories.map((c) =>
+        el("button", { class: "chip" + (state.category === c ? " active" : ""), onclick: () => { state.category = c; render(); } }, c))),
+      grid),
+    cartPanel());
+}
+
+function card(item) {
+  return el("div", { class: "card" },
+    el("span", { class: "tag" }, item.category),
+    el("h3", {}, item.name),
+    el("p", {}, item.description || ""),
+    el("div", { class: "row" },
+      el("span", { class: "price" }, money(item.price)),
+      el("button", { class: "btn small", onclick: () => addToCart(item.id) }, "Add")));
+}
+
+function addToCart(id) {
+  state.cart.set(id, Math.min((state.cart.get(id) || 0) + 1, 50));
+  render();
+}
+
+function changeQty(id, delta) {
+  const qty = (state.cart.get(id) || 0) + delta;
+  if (qty <= 0) state.cart.delete(id); else state.cart.set(id, Math.min(qty, 50));
+  render();
+}
+
+function cartPanel() {
+  const lines = [...state.cart].map(([id, qty]) => ({ item: state.menu.find((m) => m.id === id), qty })).filter((l) => l.item);
+  const total = lines.reduce((sum, l) => sum + Number(l.item.price) * l.qty, 0);
+  return el("aside", { class: "panel" },
+    el("h2", {}, "Your order"),
+    lines.length ? lines.map(({ item, qty }) => el("div", { class: "line" },
+      el("span", {}, item.name),
+      el("button", { class: "qty", onclick: () => changeQty(item.id, -1) }, "−"),
+      el("span", {}, String(qty)),
+      el("button", { class: "qty", onclick: () => changeQty(item.id, 1) }, "+"),
+      el("span", {}, money(Number(item.price) * qty)))) : el("p", { class: "muted" }, "Your cart is empty."),
+    el("div", { class: "total" }, el("span", {}, "Total"), el("span", {}, money(total))),
+    el("button", { class: "btn", style: "width:100%", disabled: lines.length ? undefined : "disabled", onclick: placeOrder },
+      state.user ? "Place order" : "Log in to order"));
+}
+
+async function placeOrder() {
+  if (!state.user) return openAuth("login");
+  try {
+    const items = [...state.cart].map(([menu_item_id, quantity]) => ({ menu_item_id, quantity }));
+    const order = await api("/orders", { method: "POST", json: { items } });
+    state.cart.clear();
+    toast("Order #" + order.id + " placed · " + money(order.total));
+    go("orders");
+  } catch (e) { toast(e.message); }
+}
+
+function orderCard(order, admin) {
+  const name = (id) => (state.menu.find((m) => m.id === id) || { name: "Item #" + id }).name;
+  return el("div", { class: "order" },
+    el("div", { class: "row" },
+      el("strong", {}, "Order #" + order.id + (admin ? " · customer #" + order.user_id : "")),
+      el("span", { class: "status " + order.status }, order.status)),
+    el("div", { class: "muted" }, new Date(order.created_at + "Z").toLocaleString()),
+    el("ul", {}, order.items.map((i) => el("li", {}, i.quantity + " × " + name(i.menu_item_id) + " (" + money(i.unit_price) + ")"))),
+    el("div", { class: "row" },
+      el("strong", {}, money(order.total)),
+      admin ? el("span", { class: "actions" }, (NEXT[order.status] || []).map((s) =>
+        el("button", { class: "btn small" + (s === "cancelled" ? " ghost" : ""), onclick: () => setStatus(order.id, s) }, "Mark " + s))) : null));
+}
+
+async function ordersView() {
+  const orders = await api("/orders/me");
+  return el("section", {}, el("h1", {}, "My orders"),
+    orders.length ? orders.map((o) => orderCard(o, false)) : el("p", { class: "muted" }, "No orders yet. Pick something from the menu!"));
+}
+
+async function adminView() {
+  const orders = await api("/orders");
+  const all = await api("/menu?limit=100");
+  return el("section", {},
+    el("h1", {}, "Admin"),
+    el("h2", {}, "Orders"),
+    orders.length ? orders.map((o) => orderCard(o, true)) : el("p", { class: "muted" }, "No orders yet."),
+    el("h2", {}, "Menu availability"),
+    el("table", {},
+      el("tr", {}, el("th", {}, "Dish"), el("th", {}, "Price"), el("th", {}, "Status"), el("th", {}, "")),
+      all.map((m) => el("tr", {},
+        el("td", {}, m.name), el("td", {}, money(m.price)),
+        el("td", {}, m.is_available ? "Available" : "Hidden"),
+        el("td", {}, el("button", { class: "btn ghost small", onclick: () => toggleItem(m) }, m.is_available ? "Hide" : "Show"))))));
+}
+
+async function setStatus(id, status) {
+  try { await api("/orders/" + id + "/status", { method: "PATCH", json: { status } }); toast("Order #" + id + " is now " + status); render(); }
+  catch (e) { toast(e.message); }
+}
+
+async function toggleItem(item) {
+  try { await api("/menu/" + item.id, { method: "PATCH", json: { is_available: !item.is_available } }); await loadMenu(); render(); }
+  catch (e) { toast(e.message); }
+}
+
+let authMode = "login";
+function openAuth(mode) {
+  authMode = mode;
+  const signup = mode === "signup";
+  $("authTitle").textContent = signup ? "Create an account" : "Log in";
+  $("nameField").style.display = signup ? "block" : "none";
+  $("authSwitch").textContent = signup ? "Have an account? Log in" : "New here? Sign up";
+  $("authError").textContent = "";
+  $("authDialog").showModal();
+}
+$("authSwitch").onclick = () => openAuth(authMode === "login" ? "signup" : "login");
+$("authCancel").onclick = () => $("authDialog").close();
+$("authForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  try {
+    if (authMode === "signup") {
+      await api("/auth/signup", { method: "POST", json: { email: f.get("email"), full_name: f.get("full_name") || "Guest", password: f.get("password") } });
+    }
+    const { access_token } = await api("/auth/login", { method: "POST", form: { username: f.get("email"), password: f.get("password") } });
+    state.token = access_token;
+    localStorage.setItem("token", access_token);
+    state.user = await api("/auth/me");
+    $("authDialog").close();
+    e.target.reset();
+    toast("Welcome, " + state.user.full_name + "!");
+    render();
+  } catch (err) { $("authError").textContent = err.message; }
+};
+
+function logout() {
+  state.token = null;
+  state.user = null;
+  localStorage.removeItem("token");
+  state.view = "menu";
+  render();
+}
+
+async function loadMenu() { state.menu = await api("/menu?limit=100"); }
+
+(async function start() {
+  $("view").replaceChildren(el("p", { class: "muted" }, "Loading menu… (the free server may take up to a minute to wake up)"));
+  try {
+    if (state.token) state.user = await api("/auth/me").catch(() => null);
+    if (!state.user) { state.token = null; localStorage.removeItem("token"); }
+    await loadMenu();
+  } catch (e) { toast(e.message); }
+  render();
+})();
+</script>
+</body>
+</html>

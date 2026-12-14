@@ -4,6 +4,12 @@ def test_health(client):
     assert response.json() == {"status": "ok", "database": "ok"}
 
 
+def test_home_page_is_website(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Nayeem's Kitchen" in response.text
+
+
 def test_signup_returns_user_without_password(client):
     response = client.post("/auth/signup", json={"email": "a@test.com", "full_name": "A", "password": "password123"})
     assert response.status_code == 201
